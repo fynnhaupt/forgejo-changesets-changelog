@@ -39,7 +39,7 @@ If a tuple (`[string, Record<string, any>]`) is set, you can pass options in the
 
 Consult the documentation for the changelog generator you're using for more information on the options you can pass to it.
 
-Read more about the [`@changesets/changelog-github` package](/packages/changelog-github).
+Read more about the [`@changesets/changelog-github`](/packages/changelog-github) and [`@changesets/changelog-forgejo`](/packages/changelog-forgejo) packages.
 
 ## commit
 

@@ -234,6 +234,7 @@ function getMainSidebar(): DefaultTheme.SidebarItem[] {
       text: "Packages",
       base: "/packages/",
       items: [
+        { text: "@changesets/changelog-forgejo", link: "changelog-forgejo" },
         { text: "@changesets/changelog-github", link: "changelog-github" },
         { text: "@changesets/config", link: "config" },
         { text: "@changesets/parse", link: "parse" },

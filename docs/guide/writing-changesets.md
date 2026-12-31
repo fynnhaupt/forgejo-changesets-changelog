@@ -35,7 +35,7 @@ To migrate, find+replace the following:
 - `bizbaz` -> `bizBaz`
 ```
 
-## Overrides (`@changesets/changelog-github` only)
+## Overrides (`@changesets/changelog-github` and `@changesets/changelog-forgejo` only) {#overrides-changesets-changelog-github-only}
 
 It is possible to override certain values in the changelog output via the frontmatter.
 
