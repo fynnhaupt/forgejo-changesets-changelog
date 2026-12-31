@@ -99,4 +99,4 @@ You can also specify options to be passed to the changelog functions' `changelog
 }
 ```
 
-You can also use our official [GitHub Changelog](/packages/changelog-github) or [Forgejo Changelog](/packages/changelog-forgejo).
+You can also use our official [GitHub Changelog](/packages/changelog-github), or the [Forgejo Changelog](/packages/changelog-forgejo) for repositories on a Forgejo server.

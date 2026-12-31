@@ -1,13 +1,13 @@
-# @changesets/changelog-forgejo
+# @fynnhaupt/changelog-forgejo
 
-[![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@changesets/changelog-forgejo?name=true)](https://npmx.dev/package/@changesets/changelog-forgejo)
+[![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@fynnhaupt/changelog-forgejo?name=true)](https://npmx.dev/package/@fynnhaupt/changelog-forgejo)
 [![View changelog](https://npmx.dev/api/registry/badge/version/@changesets/cli?color=229fe4&value=View+changelog&label=+)](./CHANGELOG.md)
 
 A [changelog generator](https://changesets.dev/guide/customize-changelog-format) for Changesets that links to [Forgejo](https://forgejo.org) commits, PRs, and authors.
 
 ## Usage
 
-The `@changesets/changelog-forgejo` package requires a `FORGEJO_TOKEN` with the `read:repository` scope. Create one at `https://<your-server>/user/settings/applications` and add it to your `.env` file:
+The `@fynnhaupt/changelog-forgejo` package requires a `FORGEJO_TOKEN` with the `read:repository` scope. Create one at `https://<your-server>/user/settings/applications` and add it to your `.env` file:
 
 ```bash
 FORGEJO_TOKEN=token_here
@@ -18,7 +18,7 @@ Then you can use it in the [`changelog`](https://changesets.dev/guide/config#cha
 ```json [.changeset/config.json]
 {
   "changelog": [
-    "@changesets/changelog-forgejo",
+    "@fynnhaupt/changelog-forgejo",
     { "serverUrl": "https://forgejo.example.com", "repo": "owner/repo" }
   ]
 }
@@ -65,7 +65,7 @@ Set `true` to drop the `"Thanks [@user]!"` attribution from each line.
 - **Experimental**
 
 > [!WARNING]
-> **Experimental.** The `template` option and its token syntax may change in any release, including a patch. If you rely on it, pin the exact `@changesets/changelog-forgejo` version.
+> **Experimental.** The `template` option and its token syntax may change in any release, including a patch. If you rely on it, pin the exact `@fynnhaupt/changelog-forgejo` version.
 
 This option allows you to customize the format that should be used for the generation of a single changelog line. For example, the default template generates this Markdown:
 

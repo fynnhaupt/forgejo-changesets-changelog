@@ -1,11 +1,11 @@
 {
-  "name": "@changesets/changelog-forgejo",
+  "name": "@fynnhaupt/changelog-forgejo",
   "version": "0.0.0",
   "description": "A changelog entry generator for Forgejo that links to commits, PRs and users",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/changesets/changesets.git",
+    "url": "git+https://github.com/fynnhaupt/forgejo-changesets-changelog.git",
     "directory": "packages/changelog-forgejo"
   },
   "files": [

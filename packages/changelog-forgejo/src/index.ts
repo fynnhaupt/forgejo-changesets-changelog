@@ -71,7 +71,7 @@ async function getForgejoRepo(
   );
   if (!serverUrl) {
     throw new Error(
-      'Please provide the URL of your Forgejo server to this changelog generator like this:\n"changelog": ["@changesets/changelog-forgejo", { "serverUrl": "https://forgejo.example.com", "repo": "org/repo" }]\nor set the FORGEJO_SERVER_URL environment variable.',
+      'Please provide the URL of your Forgejo server to this changelog generator like this:\n"changelog": ["@fynnhaupt/changelog-forgejo", { "serverUrl": "https://forgejo.example.com", "repo": "org/repo" }]\nor set the FORGEJO_SERVER_URL environment variable.',
     );
   }
   if (!SERVER_URL_REGEX.test(serverUrl)) {
@@ -83,7 +83,7 @@ async function getForgejoRepo(
   const repo = await readOption(options, "repo", "FORGEJO_REPOSITORY");
   if (!repo) {
     throw new Error(
-      'Please provide a repo to this changelog generator like this:\n"changelog": ["@changesets/changelog-forgejo", { "serverUrl": "https://forgejo.example.com", "repo": "org/repo" }]\nor set the FORGEJO_REPOSITORY environment variable.',
+      'Please provide a repo to this changelog generator like this:\n"changelog": ["@fynnhaupt/changelog-forgejo", { "serverUrl": "https://forgejo.example.com", "repo": "org/repo" }]\nor set the FORGEJO_REPOSITORY environment variable.',
     );
   }
   if (!REPO_REGEX.test(repo)) {
