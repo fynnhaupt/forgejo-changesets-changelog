@@ -14,12 +14,10 @@ const commitPullPath = `${api}/commits/${sha}/pull`;
 const ghost = { id: -1, login: "Ghost" };
 const commitData = {
   sha,
-  html_url: `${origin}/owner/repo/commit/${sha}`,
   author: { id: 1, login: "committer" },
 };
 const pullData = {
   number: 1613,
-  html_url: `${origin}/owner/repo/pulls/1613`,
   user: { id: 2, login: "Andarist" },
   merged: true,
   merge_commit_sha: sha,
@@ -119,10 +117,20 @@ describe("getCommitLinks", () => {
     },
   );
 
-  it("returns undefined when the commit is not found", async () => {
-    server().get(commitPath).reply(404, { message: "not found" });
+  it("returns undefined when only the commit is not found", async () => {
+    server().get(commitPath).reply(404).get(api).reply(200, { id: 1 });
 
     await expect(getCommitLinks(repo, sha)).resolves.toBeUndefined();
+  });
+
+  it("throws when the repository is not found", async () => {
+    server().get(commitPath).reply(404).get(api).reply(404);
+
+    await expect(
+      getCommitLinks(repo, sha),
+    ).rejects.toThrowErrorMatchingInlineSnapshot(
+      `[Error: Could not find the repository "owner/repo" on https://forgejo.example.com. Check the \`serverUrl\` and \`repo\` options, and that the FORGEJO_TOKEN has access to the repository and the \`read:repository\` scope.]`,
+    );
   });
 
   it("supports a server on a sub-path", async () => {
@@ -135,6 +143,7 @@ describe("getCommitLinks", () => {
     await expect(
       getCommitLinks({ ...repo, serverUrl: `${origin}/git` }, sha),
     ).resolves.toMatchObject({
+      commit: `[\`a085003\`](${origin}/git/owner/repo/commit/${sha})`,
       user: `[@committer](${origin}/git/committer)`,
     });
   });
@@ -160,14 +169,18 @@ describe("getPullRequestLinks", () => {
       .reply(200, { ...pullData, ...data });
 
     const links = await getPullRequestLinks(repo, 1613);
-    expect(links?.pull).toBe(pullLink);
-    expect(links?.commit).toBeUndefined();
+    expect(links.pull).toBe(pullLink);
+    expect(links.commit).toBeUndefined();
   });
 
-  it("returns undefined when the pull request is not found", async () => {
+  it("throws when the pull request is not found", async () => {
     server().get(`${api}/pulls/1613`).reply(404);
 
-    await expect(getPullRequestLinks(repo, 1613)).resolves.toBeUndefined();
+    await expect(
+      getPullRequestLinks(repo, 1613),
+    ).rejects.toThrowErrorMatchingInlineSnapshot(
+      `[Error: Could not find pull request #1613 in the repository "owner/repo" on https://forgejo.example.com. Check that it exists, and that the FORGEJO_TOKEN has access to the repository and the \`read:repository\` scope.]`,
+    );
   });
 });
 
@@ -195,12 +208,14 @@ describe("cache", () => {
       .get(`${api}/pulls/1613`)
       .reply(200, pullData)
       .get("/api/v1/repos/other/repo/pulls/1613")
-      .reply(404);
+      .reply(200, { ...pullData, user: commitData.author });
 
-    await expect(getPullRequestLinks(repo, 1613)).resolves.toBeDefined();
+    await expect(getPullRequestLinks(repo, 1613)).resolves.toMatchObject({
+      user: `[@Andarist](${origin}/Andarist)`,
+    });
     await expect(
       getPullRequestLinks({ ...repo, repo: "other/repo" }, 1613),
-    ).resolves.toBeUndefined();
+    ).resolves.toMatchObject({ user: `[@committer](${origin}/committer)` });
   });
 });
 

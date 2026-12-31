@@ -31,6 +31,8 @@ This formatter also supports [overrides](https://changesets.dev/guide/writing-ch
 > [!NOTE]
 > Forgejo looks up the PR of a commit by the PR's merge commit. If the commit that added a changeset is not the one recorded as the merge commit of its PR, for example because the PR was merged with a merge commit or rebased with several commits, the PR may be missing from the changelog line and the author of the commit is credited instead. Squash merging avoids this, or you can set the `pr` override.
 
+If the repository or the PR of an override cannot be found, generating the changelog fails with an error. If only the commit cannot be found, for example because it has not been pushed yet, the entry is generated without its PR and commit links and without the author looked up from them.
+
 ## Options
 
 ### `serverUrl`

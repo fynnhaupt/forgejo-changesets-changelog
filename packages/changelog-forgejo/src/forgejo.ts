@@ -15,13 +15,11 @@ interface ForgejoUser {
 
 interface ForgejoCommit {
   sha: string;
-  html_url: string;
   author: ForgejoUser | null;
 }
 
 interface ForgejoPullRequest {
   number: number;
-  html_url: string;
   user: ForgejoUser | null;
   merged: boolean;
   merge_commit_sha: string | null;
@@ -93,10 +91,10 @@ async function request(url: string, token: string): Promise<unknown> {
 
 async function load<T>(
   { serverUrl, repo }: ForgejoRepo,
-  path: string,
+  path = "",
 ): Promise<T | undefined> {
   const token = await getToken(serverUrl);
-  const url = `${serverUrl}/api/v1/repos/${repo}/${path}`;
+  const url = `${serverUrl}/api/v1/repos/${repo}${path}`;
 
   let result = requestCache.get(url);
   if (!result) {
@@ -115,18 +113,18 @@ export function userLink({ serverUrl }: ForgejoRepo, login: string) {
 }
 
 function authorLink(repo: ForgejoRepo, user: ForgejoUser | null | undefined) {
-  // Deleted ("Ghost") and system users have no profile and no positive id.
-  // The link is built here because Forgejo 7 has no `html_url` on users.
+  // Deleted ("Ghost") and system users have no profile and no positive id
   return user && user.id > 0 ? userLink(repo, user.login) : undefined;
 }
 
-function pullLink(pull: ForgejoPullRequest) {
-  return mdLink(`#${pull.number}`, pull.html_url);
+function pullLink({ serverUrl, repo }: ForgejoRepo, index: number) {
+  return mdLink(`#${index}`, serverUrl, repo, "pulls", `${index}`);
 }
 
 /**
  * Get the links for a commit and the pull request that it merged. Returns
- * `undefined` if the commit or the repository is not found.
+ * `undefined` if the commit is not found, for example because it is not pushed
+ * yet. Throws if the repository is not found.
  */
 export async function getCommitLinks(
   repo: ForgejoRepo,
@@ -134,40 +132,53 @@ export async function getCommitLinks(
 ): Promise<ReleaseLinks | undefined> {
   const commit = await load<ForgejoCommit>(
     repo,
-    `git/commits/${encodeURIComponent(commitRef)}?stat=false&verification=false&files=false`,
+    `/git/commits/${encodeURIComponent(commitRef)}?stat=false&verification=false&files=false`,
   );
-  if (commit == null) return;
+  if (commit == null) {
+    // The status is also 404 if the repository is missing or not accessible,
+    // which would otherwise silently drop the links of every line
+    if ((await load(repo)) == null) {
+      throw new Error(
+        `Could not find the repository "${repo.repo}" on ${repo.serverUrl}. Check the \`serverUrl\` and \`repo\` options, and that the FORGEJO_TOKEN has access to the repository and the \`read:repository\` scope.`,
+      );
+    }
+    return;
+  }
 
   // This endpoint only finds pull requests by their full merge commit sha
   const pull = await load<ForgejoPullRequest>(
     repo,
-    `commits/${commit.sha}/pull`,
+    `/commits/${commit.sha}/pull`,
   );
 
   return {
-    commit: mdLink(`\`${commit.sha.slice(0, 7)}\``, commit.html_url),
-    pull: pull && pullLink(pull),
+    commit: commitLink(repo, commit.sha),
+    pull: pull && pullLink(repo, pull.number),
     user: authorLink(repo, pull?.user) ?? authorLink(repo, commit.author),
   };
 }
 
 /**
- * Get the links for a pull request and its merge commit. Returns `undefined` if
- * the pull request or the repository is not found.
+ * Get the links for a pull request and its merge commit. Throws if the pull
+ * request is not found.
  */
 export async function getPullRequestLinks(
   repo: ForgejoRepo,
   index: number,
-): Promise<ReleaseLinks | undefined> {
-  const pull = await load<ForgejoPullRequest>(repo, `pulls/${index}`);
-  if (pull == null) return;
+): Promise<ReleaseLinks> {
+  const pull = await load<ForgejoPullRequest>(repo, `/pulls/${index}`);
+  if (pull == null) {
+    throw new Error(
+      `Could not find pull request #${index} in the repository "${repo.repo}" on ${repo.serverUrl}. Check that it exists, and that the FORGEJO_TOKEN has access to the repository and the \`read:repository\` scope.`,
+    );
+  }
 
   return {
     commit:
       pull.merged && pull.merge_commit_sha
         ? commitLink(repo, pull.merge_commit_sha)
         : undefined,
-    pull: pullLink(pull),
+    pull: pullLink(repo, pull.number),
     user: authorLink(repo, pull.user),
   };
 }

@@ -137,7 +137,7 @@ const changelogFunctions: ChangelogFunctions = {
     let links: ReleaseLinks = {};
 
     if (metadata?.pr != null) {
-      links = { ...(await getPullRequestLinks(repo, metadata.pr)) };
+      links = await getPullRequestLinks(repo, metadata.pr);
 
       if (metadata.commit != null) {
         links.commit = commitLink(repo, metadata.commit);
