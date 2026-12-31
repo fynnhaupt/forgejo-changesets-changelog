@@ -157,6 +157,22 @@ importers:
         specifier: workspace:*
         version: link:../config
 
+  packages/changelog-forgejo:
+    dependencies:
+      '@changesets/types':
+        specifier: workspace:^
+        version: link:../types
+    devDependencies:
+      '@changesets/parse':
+        specifier: workspace:*
+        version: link:../parse
+      nock:
+        specifier: ^15.0.7
+        version: 15.0.7
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0
+
   packages/changelog-git:
     dependencies:
       '@changesets/types':
